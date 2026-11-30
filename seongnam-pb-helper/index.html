@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주민참여예산 제안 도우미 (비공식 프로토타입)</title>
+  <meta name="description" content="사업명과 사업내용을 쓰면 옆 챗봇이 성남시 정책과의 겹침, 선정 사례 기준의 보완점, 예산 규모를 알려주는 시민용 학습 프로토타입입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="proto-banner" role="note">
+    <strong>비공식 학습용 프로토타입</strong>
+    성남시 공식 사이트가 아닙니다. 제안 접수 기능이 없으며, 실제 제안은 성남시 주민참여예산 사이트에서 해야 합니다.
+  </div>
+
+  <header class="site-head">
+    <div class="wrap head-in">
+      <a class="brand" href="./" aria-label="주민참여예산 제안 도우미 첫 화면">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="#3b4cca"/><path d="M9 21l4-9 3 6 2-4 5 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>주민참여예산</b> 제안 도우미</span>
+      </a>
+      <nav class="gnb" aria-label="예시 메뉴(화면 구성만 같고 이동하지 않습니다)">
+        <span class="gnb-item">주민참여예산제도 소개</span>
+        <span class="gnb-item on">예산사업제안</span>
+        <span class="gnb-item">제안진행현황</span>
+        <span class="gnb-item">참여예산투표</span>
+        <span class="gnb-item">위원회</span>
+        <span class="gnb-item">예산학교</span>
+        <span class="gnb-item">알림홍보</span>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <main class="main" id="main">
+      <ol class="crumb" aria-label="현재 위치">
+        <li>홈</li><li>예산사업제안</li><li aria-current="page">수시제안</li>
+      </ol>
+      <h1 class="page-title">수시제안신청</h1>
+
+      <section aria-labelledby="h-app">
+        <h2 id="h-app" class="sec-title">신청자 정보 입력</h2>
+        <p class="demo-note">연습용 화면입니다. 입력한 내용은 이 브라우저 안에서만 쓰이고 저장하거나 보내지 않습니다.</p>
+        <div class="ftable">
+          <div class="frow">
+            <div class="fl"><label for="a-name"><i>*</i>신청인</label></div>
+            <div class="fv"><input type="text" id="a-name" placeholder="이름" autocomplete="off"></div>
+            <div class="fl"><label for="a-addr"><i>*</i>거주지</label></div>
+            <div class="fv"><input type="text" id="a-addr" placeholder="거주지 입력(예: ○○시 ○○구 ○○동)" autocomplete="off"></div>
+          </div>
+          <div class="frow">
+            <div class="fl"><label for="a-tel"><i>*</i>연락처</label></div>
+            <div class="fv"><input type="text" id="a-tel" placeholder="연락처" autocomplete="off" inputmode="tel"></div>
+            <div class="fl"><label for="a-mail">이메일</label></div>
+            <div class="fv"><input type="text" id="a-mail" placeholder="이메일 입력(예: sample@sample.com)" autocomplete="off"></div>
+          </div>
+          <div class="frow">
+            <div class="fl"><label for="a-org">단체명<br><small>(단체인 경우)</small></label></div>
+            <div class="fv"><input type="text" id="a-org" autocomplete="off"></div>
+            <div class="fl"><label for="a-rep">대표자성명<br><small>(단체인 경우)</small></label></div>
+            <div class="fv"><input type="text" id="a-rep" autocomplete="off"></div>
+          </div>
+          <div class="frow one">
+            <div class="fl"><span class="lab"><i>*</i>주민유형</span></div>
+            <div class="fv checks">
+              <label><input type="checkbox"> 당해 자치단체 거주자</label>
+              <label><input type="checkbox"> 당해 자치단체의 사업체의 임직원</label>
+              <label><input type="checkbox"> 자치단체의 기관, 단체, 학교 등의 소속인</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-biz">
+        <h2 id="h-biz" class="sec-title">제안사업 입력</h2>
+        <div class="ftable" id="biz">
+          <div class="frow one">
+            <div class="fl"><label for="f-name"><i>*</i>사업명</label></div>
+            <div class="fv"><input type="text" id="f-name" maxlength="100" placeholder="예: ○○동 ○○ 앞 보행로 미끄럼방지 시설 설치" autocomplete="off"></div>
+          </div>
+          <div class="frow one">
+            <div class="fl"><span class="lab"><i>*</i>사업 단위</span></div>
+            <div class="fv checks">
+              <label><input type="radio" name="scope" value="동" checked> 동 사업 <small>(동별 3,000만원 이내)</small></label>
+              <label><input type="radio" name="scope" value="시"> 시 사업</label>
+            </div>
+          </div>
+          <div class="frow one">
+            <div class="fl"><span class="lab">사업위치</span></div>
+            <div class="fv">
+              <div class="loc-head">
+                <b>사업위치목록</b>
+                <span class="loc-btns">
+                  <button type="button" class="btn gray sm" id="loc-del">− 행삭제</button>
+                  <button type="button" class="btn sm" id="loc-add">+ 행추가</button>
+                </span>
+              </div>
+              <div class="loc-table" id="loc-rows"></div>
+            </div>
+          </div>
+          <div class="frow one">
+            <div class="fl"><label for="f-content"><i>*</i>사업목적<br><small>(내용 및 효과)</small></label></div>
+            <div class="fv">
+              <textarea id="f-content" maxlength="10666" rows="12" placeholder="내용은 최대 32,000byte(한글 10,666자) 까지 가능합니다.&#10;&#10;어디가 어떻게 불편한지, 어떤 사업을 하고 싶은지, 하면 어떻게 좋아지는지를 편하게 적어주세요."></textarea>
+              <div class="counter"><span id="cnt">0</span>/32000</div>
+            </div>
+          </div>
+          <div class="frow one">
+            <div class="fl"><label for="f-budget">소요예산<br><small>(만원)</small></label></div>
+            <div class="fv">
+              <div class="inline">
+                <input type="number" id="f-budget" min="0" step="10" placeholder="모르면 비워두세요. 챗봇이 선정 사례로 알려드려요" inputmode="numeric">
+                <span>만원</span>
+              </div>
+            </div>
+          </div>
+          <div class="frow one">
+            <div class="fl"><label for="f-file">첨부파일</label></div>
+            <div class="fv">
+              <input type="file" id="f-file" multiple accept=".jpg,.jpeg,.gif,.png,.pdf,.xls,.xlsx,.doc,.docx,.ppt,.pptx,.hwp,.hwpx">
+              <p class="hint">첨부파일은 이미지와 문서파일만 가능합니다. (총 갯수 10개, 총 용량 50MB 미만) 이 연습용 화면에서는 파일을 올리지 않습니다.</p>
+            </div>
+          </div>
+          <div class="frow one">
+            <div class="fl"><label for="f-kw">키워드</label></div>
+            <div class="fv">
+              <input type="text" id="f-kw" placeholder="키워드1, 키워드2, 키워드3, 키워드4, 키워드5" autocomplete="off">
+              <p class="hint">키워드는 최대 5개까지 입력 가능하며, 구분자는 콤마(,)입니다.</p>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn big" id="btn-eval">챗봇에게 평가받기</button>
+          <button type="button" class="btn gray big" id="btn-sample">예시 불러오기</button>
+          <button type="button" class="btn gray big" id="btn-reset">처음부터</button>
+        </div>
+        <p class="demo-note">이 화면에는 제출 버튼이 없습니다. 평가를 참고해 다듬은 뒤, 성남시 공식 주민참여예산 사이트에서 제안해 주세요.</p>
+      </section>
+    </main>
+
+    <aside class="chat" id="chat" aria-label="제안 도우미 챗봇">
+      <div class="chat-head">
+        <div class="bot-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#e3e7ff"/><rect x="8" y="10" width="16" height="12" rx="5" fill="#3b4cca"/><circle cx="13" cy="16" r="1.6" fill="#fff"/><circle cx="19" cy="16" r="1.6" fill="#fff"/><path d="M16 10V7" stroke="#3b4cca" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div>
+          <b>제안 도우미</b>
+          <small>공개 자료와 대조하는 자동 평가 · 사람 담당자가 아닙니다</small>
+        </div>
+      </div>
+      <label class="auto"><input type="checkbox" id="auto" checked> 쓰는 동안 자동으로 평가하기</label>
+      <div class="chat-log" id="log" role="log" aria-live="polite"></div>
+      <div class="chips" id="chips" aria-label="자주 묻는 질문"></div>
+      <form class="chat-in" id="chat-form" autocomplete="off">
+        <label class="sr" for="chat-q">챗봇에게 질문하기</label>
+        <input type="text" id="chat-q" placeholder="예: 예산은 얼마가 적당해요?">
+        <button type="submit" class="btn">보내기</button>
+      </form>
+    </aside>
+  </div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p><b>이 사이트는 무엇인가요?</b> 예산이나 정책을 잘 모르는 시민도 주민참여예산 제안을 준비할 수 있도록 돕는 학습용 프로토타입입니다. 성남시와 관련이 없고 공식 판정을 하지 않습니다.</p>
+      <p><b>어떤 자료로 평가하나요?</b> 성남시가 공개한 2026년 주민참여예산 운영계획(불가기준·공모 규모), 2025년(2026년도 반영) 주민참여예산 사업 목록 108건, 2026 성남시 주요업무계획(스캔본을 글자로 읽어 사업명을 정리한 것으로 오탈자가 있을 수 있습니다)입니다.</p>
+      <p><b>한계</b> 사업명과 문장의 비슷함으로 찾기 때문에 놓치거나 잘못 잡을 수 있습니다. 선정 사례에는 제안서 본문이 없어 금액과 사업명만 비교합니다. 최종 판단은 담당 부서와 위원회가 합니다.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data-projects.js"></script>
+  <script src="js/data-policies.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
