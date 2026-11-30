@@ -169,6 +169,17 @@
     return res;
   }
 
+  // 예산 판단이 막힐 만한 경우에 위원회 상담을 권한다
+  function consultAdvice(input, budget) {
+    var reasons = [];
+    var over = input.scope === '동' && input.budget > DONG_CAP;
+    if (over) reasons.push('입력한 금액이 동 사업 상한(3,000만원)을 넘어요.');
+    else if (budget.verdict === 'high') reasons.push('입력한 금액이 추천 범위보다 커요.');
+    else if (budget.verdict === 'low') reasons.push('입력한 금액이 추천 범위보다 작아서 빠진 비용이 있을 수 있어요.');
+    if (budget.basis === 'all' && (!input.budget || budget.verdict !== 'fit')) reasons.push('비슷한 선정 사례가 적어서 추천 범위가 넓고 금액 근거가 약해요.');
+    return { recommend: reasons.length > 0, reasons: reasons };
+  }
+
   /* ---------- 종합 ---------- */
   function evaluate(raw) {
     var input = {
@@ -196,8 +207,9 @@
     };
     var missing = CONTENT_ITEMS.filter(function (c) { return !c.re.test(input.content + ' ' + input.detail + ' ' + (input.budget ? '만원' : '')); });
     var budget = recommendBudget(input, cases);
+    var consult = consultAdvice(input, budget);
 
-    return { input: input, checks: checks, policies: policies, cases: cases, dupDong: dupDong, nameFlags: nameFlags, missing: missing, budget: budget, stats: STATS,
+    return { input: input, checks: checks, policies: policies, cases: cases, dupDong: dupDong, nameFlags: nameFlags, missing: missing, budget: budget, consult: consult, stats: STATS,
       counts: { bad: checks.filter(function (c) { return c.level === 'bad'; }).length, warn: checks.filter(function (c) { return c.level === 'warn'; }).length } };
   }
 

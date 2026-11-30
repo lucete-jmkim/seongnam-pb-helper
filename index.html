@@ -168,6 +168,41 @@
     </div>
   </footer>
 
+  <dialog id="consult" aria-labelledby="c-title">
+    <div id="c-form-wrap">
+      <h2 id="c-title">예산위원회 원격 상담 신청</h2>
+      <p class="c-demo">시연용 화면입니다. 신청 내용은 실제로 전달되거나 저장되지 않습니다.</p>
+      <form id="c-form" novalidate>
+        <fieldset class="c-set">
+          <legend>상담 방식</legend>
+          <label><input type="radio" name="c-mode" value="화상" checked> 화상</label>
+          <label><input type="radio" name="c-mode" value="전화"> 전화</label>
+        </fieldset>
+        <div class="c-grid">
+          <div class="c-field"><label for="c-date">희망 날짜 <small>(평일)</small></label><input type="date" id="c-date" required></div>
+          <div class="c-field"><label for="c-time">희망 시간</label><select id="c-time"></select></div>
+        </div>
+        <div class="c-field"><label for="c-tel">연락받을 곳 <small>(선택, 연습용이라 저장하지 않아요)</small></label><input type="text" id="c-tel" placeholder="전화번호 또는 이메일" autocomplete="off"></div>
+        <div class="c-field"><label for="c-memo">상담 요청 내용 <small>(챗봇이 채웠어요. 고쳐 쓰세요)</small></label><textarea id="c-memo" rows="9"></textarea></div>
+        <p class="c-err" id="c-err" role="alert" hidden></p>
+        <p class="c-note">서비스 기획안: 상담을 도운 위원은 그 제안의 심의에서 빠집니다.</p>
+        <div class="c-btns"><button type="button" class="btn gray" id="c-cancel">취소</button><button type="submit" class="btn">상담 신청하기</button></div>
+      </form>
+    </div>
+    <div id="c-done" hidden>
+      <h2>신청서를 만들었어요 (시연)</h2>
+      <p class="c-demo">실제로는 전달되지 않았어요. 서비스가 만들어지면 아래처럼 진행됩니다.</p>
+      <div class="c-receipt" id="c-receipt"></div>
+      <ol class="c-steps">
+        <li>상담 신청이 접수되면 예산 담당 위원이 배정돼요.</li>
+        <li>정해진 시간에 화상 또는 전화로 예산과 산출 근거를 같이 살펴봐요.</li>
+        <li>상담 내용으로 제안서를 보완한 뒤 공식 사이트에 제출해요.</li>
+      </ol>
+      <div class="c-btns"><button type="button" class="btn gray" id="c-copy">신청서 복사</button><button type="button" class="btn" id="c-close">닫기</button></div>
+      <p class="muted" id="c-copymsg" role="status"></p>
+    </div>
+  </dialog>
+
   <script src="js/config.js"></script>
   <script src="js/data-projects.js"></script>
   <script src="js/data-policies.js"></script>

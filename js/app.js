@@ -142,6 +142,11 @@
       h += '<p>입력하신 ' + won(b.user) + '은 선정된 ' + b.scope + ' 사업 중 ' + b.userPct + '%가 이 금액 이하예요. ' + v + '</p>';
     }
     h += '<p class="muted">선정 목록에는 금액만 있고 산출 내역이 없어요. 실제 금액은 “수량 × 단가”와 견적서로 근거를 적어야 해요.</p>';
+    if (r.consult.recommend) {
+      h += '<div class="q" style="margin-top:8px"><b>예산위원회 상담을 추천해요</b><ul class="list">' + r.consult.reasons.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p style="margin-top:8px"><button type="button" class="btn sm" data-consult>원격 상담 신청하기</button></p></div>';
+    } else {
+      h += '<p class="muted" style="margin-top:6px">금액이 막히면 <button type="button" class="linkbtn" data-consult>예산위원회 상담 신청(시연)</button>을 해볼 수 있어요.</p>';
+    }
     return h + '</div>';
   }
 
@@ -196,12 +201,13 @@
   /* ---------- 질문 답하기 ---------- */
   var CHIPS = [
     ['예산은 얼마가 적당해요?', 'budget'], ['시 정책과 겹쳐요?', 'policy'], ['사업명은 어떻게 고쳐요?', 'name'],
-    ['제안이 안 되는 이유가 있나요?', 'rules'], ['내용에 뭘 더 적어요?', 'content']
+    ['제안이 안 되는 이유가 있나요?', 'rules'], ['내용에 뭘 더 적어요?', 'content'], ['예산위원회 상담 신청', 'consult']
   ];
   function renderChips() {
     $('#chips').innerHTML = CHIPS.map(function (c) { return '<button type="button" class="chip" data-k="' + c[1] + '">' + esc(c[0]) + '</button>'; }).join('');
   }
   function intent(q) {
+    if (/상담|위원회|위원|원격|전문가|화상/.test(q)) return 'consult';
     if (/예산|금액|얼마|돈|비용|가격/.test(q)) return 'budget';
     if (/겹|중복|정책|이미|시에서|업무계획/.test(q)) return 'policy';
     if (/이름|사업명|제목/.test(q)) return 'name';
@@ -221,6 +227,7 @@
   function ask(q, key) {
     addMe(q);
     var k = key || intent(q);
+    if (k === 'consult') { addBot(consultCard()); return; }
     if (k) { answer(k); return; }
     var url = (window.PB_CONFIG || {}).llmEndpoint;
     if (url && last) {
@@ -245,6 +252,71 @@
       '<ul class="list"><li>1. 제안할 수 있는 사업인지(불가기준)</li><li>2. 성남시가 이미 하고 있는 일과 겹치는지</li><li>3. 선정된 사업과 비교해 어떻게 고치면 좋은지</li><li>4. 예산을 얼마로 잡으면 좋은지</li></ul>' +
       '<p class="muted">처음이라면 “예시 불러오기”를 눌러 보세요.</p>');
   }
+  /* ---------- 예산위원회 상담 신청(시연: 어디에도 전송하지 않음) ---------- */
+  var dlg = $('#consult');
+  var SLOTS = ['10:00', '10:30', '11:00', '11:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'];
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function nextWeekday() { var d = new Date(); d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d; }
+
+  function consultCard() {
+    var why = last && last.consult.reasons.length ? '<ul class="list">' + last.consult.reasons.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '';
+    return '<h3>예산위원회 원격 상담 (시연)</h3><p>예산 금액이나 산출 근거가 막힐 때는 주민참여예산위원회 위원과 화상이나 전화로 이야기해 볼 수 있어요.</p>' + why +
+      '<p style="margin-top:8px"><button type="button" class="btn sm" data-consult>상담 신청하기</button></p>' +
+      '<p class="muted">시연용 화면이라 실제로 신청이 전달되지는 않아요. 상담을 도운 위원은 그 제안의 심의에서 빠지는 방식으로 기획했어요.</p>';
+  }
+
+  function memoText() {
+    var f = readForm(), r = last || (enough(f) ? E.evaluate(f) : null), lines = [];
+    lines.push('[사업명] ' + (f.name.trim() || '(미입력)'));
+    lines.push('[위치] ' + ((f.dong + ' ' + f.detail).trim() || '(미입력)') + ' / ' + f.scope + ' 사업');
+    lines.push('[입력한 예산] ' + (Number(f.budget) > 0 ? won(Number(f.budget)) : '아직 정하지 못함'));
+    if (r) {
+      lines.push('[챗봇 추천 범위] ' + won(r.budget.low) + ' ~ ' + won(r.budget.high) + ' (중간값 ' + won(r.budget.mid) + ')');
+      if (r.consult.reasons.length) lines.push('[상담 이유] ' + r.consult.reasons.join(' '));
+    }
+    lines.push('[궁금한 점] ');
+    return lines.join('\n');
+  }
+
+  function openConsult() {
+    $('#c-form-wrap').hidden = false; $('#c-done').hidden = true; $('#c-err').hidden = true;
+    var d = ymd(nextWeekday());
+    $('#c-date').min = d; $('#c-date').value = d;
+    $('#c-time').innerHTML = SLOTS.map(function (t) { return '<option>' + t + '</option>'; }).join('');
+    $('#c-memo').value = memoText();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    $('#c-date').focus();
+  }
+  function closeConsult() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+
+  log.addEventListener('click', function (e) { if (e.target.closest('[data-consult]')) openConsult(); });
+  $('#c-cancel').addEventListener('click', closeConsult);
+  $('#c-close').addEventListener('click', closeConsult);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) closeConsult(); });
+
+  var receiptText = '';
+  $('#c-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var date = $('#c-date').value, err = $('#c-err'), dt = date ? new Date(date + 'T00:00:00') : null;
+    if (!dt || isNaN(dt.getTime())) { err.textContent = '희망 날짜를 골라주세요.'; err.hidden = false; return; }
+    if (dt.getDay() === 0 || dt.getDay() === 6) { err.textContent = '상담은 평일에만 신청할 수 있어요(시연 기준).'; err.hidden = false; return; }
+    if (date < $('#c-date').min) { err.textContent = '내일 이후 날짜를 골라주세요.'; err.hidden = false; return; }
+    var mode = (document.querySelector('input[name=c-mode]:checked') || {}).value || '화상';
+    var no = 'DEMO-' + (1000 + Math.floor(Math.random() * 9000));
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    receiptText = '접수번호 ' + no + ' (시연)\n상담 방식 ' + mode + '\n희망 일시 ' + date + '(' + days[dt.getDay()] + ') ' + $('#c-time').value + '\n\n' + $('#c-memo').value.trim();
+    $('#c-receipt').textContent = receiptText;
+    $('#c-copymsg').textContent = '';
+    $('#c-form-wrap').hidden = true; $('#c-done').hidden = false;
+    addBot('<p>예산위원회 상담 신청서를 만들었어요. <b>' + esc(date) + ' ' + esc($('#c-time').value) + '</b>, ' + esc(mode) + ' 상담이에요.</p><p class="muted">시연용이라 실제로 전달되지는 않았어요. 접수번호 ' + esc(no) + '</p>');
+  });
+  $('#c-copy').addEventListener('click', function () {
+    var msg = $('#c-copymsg');
+    function fallback() { var r = document.createRange(); r.selectNodeContents($('#c-receipt')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = '복사하지 못했어요. 선택된 글을 직접 복사하세요.'; }
+    try { navigator.clipboard.writeText(receiptText).then(function () { msg.textContent = '복사했어요.'; }, fallback); } catch (err) { fallback(); }
+  });
+
   greet(); renderChips();
   $('#cnt').textContent = '0';
 })();

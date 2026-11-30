@@ -38,4 +38,9 @@ assert.strictEqual(lv('place'), 'bad');
 // 6) 예산 추천은 항상 상한 이내
 r = E.evaluate({ name: '관내 화단 정비', content: '화단이 낡아서 정비가 필요합니다.', dong: '신흥1동', scope: '동' });
 assert.ok(r.budget.high <= 3000 && r.budget.low <= r.budget.mid && r.budget.mid <= r.budget.high);
+// 7) 예산이 막힐 만한 경우에만 상담을 권한다
+r = E.evaluate({ name: '반려견 놀이터 조성', content: '동네에 강아지 놀이터가 없어서 새로 만들고 싶습니다.', dong: '서현1동', scope: '동', budget: 5000 });
+assert.ok(r.consult.recommend && r.consult.reasons.length >= 1, '상한 초과는 상담 권유');
+r = E.evaluate({ name: '한전사거리 오르막 미끄럼방지 포장', content: '한전사거리 오르막이 겨울에 얼어 위험합니다.', dong: '태평3동', scope: '동', budget: 800 });
+assert.strictEqual(r.consult.recommend, false, '추천 범위 안이면 상담을 권하지 않음');
 console.log('모든 테스트 통과');
